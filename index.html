@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi San Valentín</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap');
+
+        body {
+            background-color: #ffe4e6;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        .romantic-font {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .card-container {
+            perspective: 1000px;
+        }
+
+        #siBtn {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center h-screen">
+
+    <div id="main-content"
+        class="text-center p-8 bg-white/80 backdrop-blur-md rounded-3xl shadow-2xl max-w-sm w-full mx-4 border-4 border-rose-300">
+        <div id="pregunta-container">
+            <h1 class="text-4xl font-bold text-rose-600 mb-6 romantic-font">¿Quieres ser mi San Valentín?</h1>
+            <div class="mb-8 text-6xl">❤️</div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button id="siBtn"
+                    class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform active:scale-95">
+                    ¡SÍ!
+                </button>
+                <button id="noBtn"
+                    class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all duration-200">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <div id="poema-container" class="hidden animate-fade-in">
+            <h2 class="text-3xl font-bold text-rose-600 mb-4 romantic-font">¡Sabía que dirías que sí!</h2>
+            <div class="text-gray-700 leading-relaxed italic space-y-4">
+                <p>En el mapa de mis días, tu nombre es el norte,<br>
+                    el refugio seguro, mi mejor suerte.<br>
+                    No hace falta una fecha para celebrar,<br>
+                    que tenerte a mi lado es mi forma de amar.</p>
+                <p>Eres luz en invierno, mi paz y mi guía,<br>
+                    la razón de mis risas y mi alegría.<br>
+                    Gracias por ser mi presente y mi destino,<br>
+                    por caminar siempre conmigo el camino.</p>
+            </div>
+            <div class="mt-6 text-rose-500 text-4xl">🌹</div>
+        </div>
+    </div>
+
+    <canvas id="heartCanvas" class="heart-bg"></canvas>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const siBtn = document.getElementById('siBtn');
+        const preguntaContainer = document.getElementById('pregunta-container');
+        const poemaContainer = document.getElementById('poema-container');
+
+        let noCount = 0;
+        const frasesNo = [
+            "¿Estás segura?",
+            "¿Piénsalo bien...",
+            "¡No seas así! 🥺",
+            "¿De verdad?",
+            "¿Y si te doy un chocolate?",
+            "Voy a llorar...",
+            "¡Dime que sí!",
+            "¡Última oportunidad!"
+        ];
+
+        noBtn.addEventListener('mouseover', () => {
+            if (window.innerWidth > 640) moverBotonNo();
+        });
+
+        noBtn.addEventListener('click', () => {
+            noCount++;
+            if (noCount < frasesNo.length) {
+                noBtn.innerText = frasesNo[noCount];
+            } else {
+                noBtn.innerText = "¡Ya no tienes opción! 😂";
+            }
+
+            // Hacer el botón de SI más grande cada vez
+            let currentSize = parseFloat(window.getComputedStyle(siBtn).fontSize);
+            siBtn.style.fontSize = (currentSize + 10) + 'px';
+            siBtn.style.padding = (parseFloat(window.getComputedStyle(siBtn).padding) + 5) + 'px';
+        });
+
+        function moverBotonNo() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        siBtn.addEventListener('click', () => {
+            preguntaContainer.classList.add('hidden');
+            poemaContainer.classList.remove('hidden');
+            lanzarConfeti();
+        });
+
+        // Animación de corazones de fondo
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const hearts = [];
+        function createHeart() {
+            return {
+                x: Math.random() * canvas.width,
+                y: canvas.height + 20,
+                size: Math.random() * 15 + 10,
+                speed: Math.random() * 2 + 1,
+                opacity: Math.random() * 0.5 + 0.2
+            };
+        }
+
+        function drawHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < hearts.length; i++) {
+                const h = hearts[i];
+                ctx.fillStyle = `rgba(244, 63, 94, ${h.opacity})`;
+                ctx.beginPath();
+                ctx.moveTo(h.x, h.y);
+                ctx.bezierCurveTo(h.x - h.size / 2, h.y - h.size / 2, h.x - h.size, h.y + h.size / 3, h.x, h.y + h.size);
+                ctx.bezierCurveTo(h.x + h.size, h.y + h.size / 3, h.x + h.size / 2, h.y - h.size / 2, h.x, h.y);
+                ctx.fill();
+                h.y -= h.speed;
+                if (h.y < -20) hearts[i] = createHeart();
+            }
+            requestAnimationFrame(drawHearts);
+        }
+
+        for (let i = 0; i < 25; i++) hearts.push(createHeart());
+        drawHearts();
+
+        function lanzarConfeti() {
+            // Un pequeño efecto extra para cuando diga que sí
+            for (let i = 0; i < 50; i++) {
+                hearts.push(createHeart());
+            }
+        }
+    </script>
+</body>
+
+</html>
